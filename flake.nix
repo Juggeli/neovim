@@ -105,6 +105,24 @@
           settings = {
             wrapRc = true;
             aliases = [ "vim" "vi" ];
+            # nixCats's wrapper still reads the pre-0.13 desktop file name.
+            neovim-unwrapped =
+              let
+                neovim = pkgs.neovim-unwrapped;
+              in
+              pkgs.symlinkJoin {
+                name = neovim.name;
+                paths = [ neovim ];
+                inherit (neovim) meta;
+                passthru = {
+                  inherit (neovim) lua;
+                };
+                postBuild = pkgs.lib.optionalString pkgs.stdenv.hostPlatform.isLinux ''
+                  if [ -f $out/share/applications/org.neovim.nvim.desktop ] && [ ! -e $out/share/applications/nvim.desktop ]; then
+                    ln -s org.neovim.nvim.desktop $out/share/applications/nvim.desktop
+                  fi
+                '';
+              };
           };
           categories = {
             general = true;
